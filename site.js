@@ -74,7 +74,79 @@ const top=el('div',undefined,'product-detail-top'),copy=el('div');if(p.demo)copy
 const tabs=el('div',undefined,'product-tabs'),body=el('div',undefined,'panel');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Material information');body.setAttribute('role','tabpanel');const options=['Specifications','Certificates','Safety documents'];const buttons=options.map((label,i)=>{const b=el('button',label);b.type='button';b.id='product-tab-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls','product-tab-content');b.addEventListener('click',()=>selectTab(i));tabs.append(b);return b});body.id='product-tab-content';
 function selectTab(i){buttons.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));b.tabIndex=i===j?0:-1});body.setAttribute('aria-labelledby',buttons[i].id);body.replaceChildren();if(i===0){const list=el('dl',undefined,'spec-list');const specs=[['Compound',p.name],['Identifier',p.identifier],['Research area',p.area],['Format',p.format],['Molecular weight',p.molecularWeight],['Storage information',p.storage]];for(const [key,value] of specs){list.append(el('dt',key),el('dd',text(value)||'Not documented'))}body.append(list)}else{const kind=i===1?'COA':'SDS',docs=publishedDocs.filter(d=>d.productId===id&&d.type===kind);if(!docs.length){body.append(el('p','No verified '+kind+' documents are currently published for this material.'));if(kind==='COA'&&p.demo)body.append(el('p','The gallery shows a document image placeholder only. No certificate has been issued or uploaded.','info-banner'));return}const list=el('div',undefined,'doc-list');for(const d of docs){const row=el('div',undefined,'doc-item');row.append(el('p',d.type+' · Lot '+d.lot+(d.issueDate?' · '+d.issueDate:'')),documentLink(d));list.append(row)}body.append(list)}}
 tabs.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const current=buttons.indexOf(document.activeElement);const next=(current+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;selectTab(next);buttons[next].focus()});detail.append(tabs,body);selectTab(initial===1?1:0)}
-function route(){let raw=location.hash.slice(1)||'home';const slash=raw.indexOf('/');const base=slash<0?raw:raw.slice(0,slash);const active=views.some(v=>v.id===base)?base:'home';views.forEach(v=>v.hidden=v.id!==active);nav.querySelectorAll('a').forEach(a=>{const selected=a.hash==='#'+active||(active==='product'&&a.hash==='#catalog');a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});nav.classList.remove('open');menu.setAttribute('aria-expanded','false');if(active==='product'){let id='';const parts=raw.slice(slash+1).split('/');try{id=decodeURIComponent(parts[0])}catch{}renderProduct(id,parts[1]==='coa'?1:0)}if(active==='catalog')updateCatalog();if(active==='coa')updateDocuments();window.scrollTo({top:0,left:0,behavior:'instant'})}
+
+/* Research Library: authored guides, comparison frameworks and catalog-linked reference records. */
+const learnData=window.TMS_LEARN||{};
+const learnKinds=[['comparison','Comparative research'],['guide','Laboratory guides'],['material','Molecular reference index']];
+const learnEntries=[
+  ...(learnData.comparisons||[]).map(a=>({...a,kind:'comparison'})),
+  ...(learnData.guides||[]).map(a=>({...a,kind:'guide'})),
+  ...visibleProducts.map(p=>({id:'material-'+p.id,title:p.name,kind:'material',productId:p.id,terms:[p.name],summary:learnData.notes?.[p.name]||'Review the identity and analytical documentation associated with this material.',sections:[
+    {heading:'Identity review',body:learnData.notes?.[p.name]||'Match the original literature and analytical documentation to the exact material identifier.'},
+    {heading:'Evidence to document',body:'Record the structure or sequence, specific molecular form, reference identifiers and the origin of each stated attribute. Confirm that analytical results correspond to the material and lot being assessed.'},
+    {heading:'Research literature',body:'Use the linked literature search to locate original studies. Review methods, controls, measured results and limitations before interpreting a finding.'}
+  ],refs:[]}))
+];
+const learnById=new Map(learnEntries.map(a=>[a.id,a]));
+const learnSearch=$('learn-search'),learnGroups=$('learn-groups'),learnFilters=[...document.querySelectorAll('[data-learn-filter]')];
+let learnFilter='all';
+function learnCard(a){
+  const card=el('article',undefined,'learn-card');
+  const label=a.kind==='comparison'?'Comparison':a.kind==='guide'?'Guide':'Reference';
+  card.append(el('span',label,'learn-type'),el('h3',a.title),el('p',a.summary),link(a.kind==='material'?'Open reference →':'Read article →','#learn/'+encodeURIComponent(a.id),'back-link'));
+  return card;
+}
+function updateLearn(){
+  if(!learnGroups||!learnSearch)return;
+  const q=norm(learnSearch.value);
+  const matches=learnEntries.filter(a=>(learnFilter==='all'||a.kind===learnFilter)&&(!q||[a.title,a.summary,...(a.terms||[])].map(norm).some(t=>t.includes(q))));
+  const sections=[];
+  for(const [kind,label] of learnKinds){
+    const rows=matches.filter(a=>a.kind===kind);
+    if(!rows.length)continue;
+    const section=el('div',undefined,'learn-group'),header=el('div',undefined,'learn-heading'),grid=el('div',undefined,'learn-card-grid');
+    header.append(el('h2',label),el('span',rows.length+' '+(rows.length===1?'entry':'entries'),'learn-count'));
+    grid.append(...rows.map(learnCard));section.append(header,grid);sections.push(section);
+  }
+  learnGroups.replaceChildren(...sections);
+  $('learn-results').textContent=matches.length+' '+(matches.length===1?'reference':'references');
+  $('learn-empty').hidden=matches.length>0;
+}
+function learnExternal(label,url){
+  const href=safeUrl(url);if(!href)return null;
+  const a=link(label+' ↗',href,'back-link');a.target='_blank';a.rel='noopener noreferrer';return a;
+}
+function renderLearn(slug){
+  if(!$('learn-directory'))return;
+  const isArticle=!!slug;
+  $('learn-hero').hidden=isArticle;$('learn-directory').hidden=isArticle;$('learn-article').hidden=!isArticle;
+  if(!isArticle){updateLearn();return}
+  const detail=$('learn-detail'),entry=learnById.get(slug);detail.replaceChildren();
+  if(!entry){detail.append(el('div','This reference could not be found. Return to the Research Library.','learn-empty'));return}
+  const paper=el('article',undefined,'learn-paper'),sidebar=el('aside',undefined,'panel learn-sidebar');
+  const kind=entry.kind==='material'?'Molecular reference':entry.kind==='guide'?'Laboratory guide':'Comparative research';
+  paper.append(el('p',kind,'eyebrow'),el('h1',entry.title),el('p',entry.summary,'intro'));
+  if(entry.kind==='material')paper.append(el('p','Literature-search reference only. Structural specifications and lot-specific results have not been verified by this website.','info-banner'));
+  for(const section of entry.sections||[])paper.append(el('h2',section.heading),el('p',section.body));
+  paper.append(el('p','For laboratory research education only. No dosing, administration or clinical recommendations.','info-banner'));
+  sidebar.append(el('h3','Reference sources'));
+  for(const ref of entry.refs||[]){const a=learnExternal(ref.label,ref.url);if(a)sidebar.append(a)}
+  for(const term of entry.terms||[]){
+    const a=learnExternal('PubMed search: '+term,'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(term));if(a)sidebar.append(a);
+  }
+  sidebar.append(el('p','External literature links are starting points for independent review, not endorsements or claims of verified specifications.','mini'));
+  if(entry.productId)sidebar.append(link('View material record','#product/'+encodeURIComponent(entry.productId),'btn outline'));
+  sidebar.append(link('COA library','#coa','btn outline'));
+  detail.append(paper,sidebar);
+}
+if(learnSearch)learnSearch.addEventListener('input',updateLearn);
+learnFilters.forEach(b=>b.addEventListener('click',()=>{
+  learnFilter=b.dataset.learnFilter;
+  learnFilters.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));
+  updateLearn();
+}));
+
+function route(){let raw=location.hash.slice(1)||'home';const slash=raw.indexOf('/');const base=slash<0?raw:raw.slice(0,slash);const active=views.some(v=>v.id===base)?base:'home';views.forEach(v=>v.hidden=v.id!==active);nav.querySelectorAll('a').forEach(a=>{const selected=a.hash==='#'+active||(active==='product'&&a.hash==='#catalog');a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});nav.classList.remove('open');menu.setAttribute('aria-expanded','false');if(active==='product'){let id='';const parts=raw.slice(slash+1).split('/');try{id=decodeURIComponent(parts[0])}catch{}renderProduct(id,parts[1]==='coa'?1:0)}if(active==='catalog')updateCatalog();if(active==='coa')updateDocuments();if(active==='learn'){let slug='';try{slug=slash<0?'':decodeURIComponent(raw.slice(slash+1))}catch{}renderLearn(slug)}window.scrollTo({top:0,left:0,behavior:'instant'})}
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();const main=$('main');main.tabIndex=-1;main.focus();main.scrollIntoView({block:'start',behavior:'instant'})});window.addEventListener('hashchange',route);menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});
 function openApproval(){$('approval-form').reset();$('approval-status').textContent='';approval.showModal()}
 document.querySelectorAll('[data-approval]').forEach(b=>b.addEventListener('click',openApproval));approval.querySelector('.close').addEventListener('click',()=>approval.close());$('approval-form').addEventListener('submit',e=>{e.preventDefault();e.target.reset();$('approval-status').textContent='Preview complete. Nothing was submitted, stored or approved.'});
