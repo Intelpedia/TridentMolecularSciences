@@ -146,11 +146,23 @@ learnFilters.forEach(b=>b.addEventListener('click',()=>{
   updateLearn();
 }));
 
-function route(){let raw=location.hash.slice(1)||'home';const slash=raw.indexOf('/');const base=slash<0?raw:raw.slice(0,slash);const active=views.some(v=>v.id===base)?base:'home';views.forEach(v=>v.hidden=v.id!==active);nav.querySelectorAll('a').forEach(a=>{const selected=a.hash==='#'+active||(active==='product'&&a.hash==='#catalog');a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});nav.classList.remove('open');menu.setAttribute('aria-expanded','false');if(active==='product'){let id='';const parts=raw.slice(slash+1).split('/');try{id=decodeURIComponent(parts[0])}catch{}renderProduct(id,parts[1]==='coa'?1:0)}if(active==='catalog')updateCatalog();if(active==='coa')updateDocuments();if(active==='learn'){let slug='';try{slug=slash<0?'':decodeURIComponent(raw.slice(slash+1))}catch{}renderLearn(slug)}window.scrollTo({top:0,left:0,behavior:'instant'})}
+const announcementBar=$('announcement-bar'),announcementToggle=$('announcement-toggle');
+function syncAnnouncement(){
+  if(announcementBar)announcementBar.hidden=!!($('account')&&!$('account').hidden)||!!cart.open;
+}
+if(announcementBar&&announcementToggle){
+  announcementToggle.addEventListener('click',()=>{
+    const paused=announcementBar.classList.toggle('is-paused');
+    announcementToggle.textContent=paused?'Resume':'Pause';
+    announcementToggle.setAttribute('aria-label',paused?'Resume scrolling announcements':'Pause scrolling announcements');
+  });
+}
+cart.addEventListener('close',syncAnnouncement);
+function route(){let raw=location.hash.slice(1)||'home';const slash=raw.indexOf('/');const base=slash<0?raw:raw.slice(0,slash);const active=views.some(v=>v.id===base)?base:'home';views.forEach(v=>v.hidden=v.id!==active);syncAnnouncement();nav.querySelectorAll('a').forEach(a=>{const selected=a.hash==='#'+active||(active==='product'&&a.hash==='#catalog');a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});nav.classList.remove('open');menu.setAttribute('aria-expanded','false');if(active==='product'){let id='';const parts=raw.slice(slash+1).split('/');try{id=decodeURIComponent(parts[0])}catch{}renderProduct(id,parts[1]==='coa'?1:0)}if(active==='catalog')updateCatalog();if(active==='coa')updateDocuments();if(active==='learn'){let slug='';try{slug=slash<0?'':decodeURIComponent(raw.slice(slash+1))}catch{}renderLearn(slug)}window.scrollTo({top:0,left:0,behavior:'instant'})}
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();const main=$('main');main.tabIndex=-1;main.focus();main.scrollIntoView({block:'start',behavior:'instant'})});window.addEventListener('hashchange',route);menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))});
 function openApproval(){$('approval-form').reset();$('approval-status').textContent='';approval.showModal()}
 document.querySelectorAll('[data-approval]').forEach(b=>b.addEventListener('click',openApproval));approval.querySelector('.close').addEventListener('click',()=>approval.close());$('approval-form').addEventListener('submit',e=>{e.preventDefault();e.target.reset();$('approval-status').textContent='Preview complete. Nothing was submitted, stored or approved.'});
-document.querySelectorAll('[data-cart]').forEach(b=>b.addEventListener('click',()=>cart.showModal()));cart.querySelector('.close').addEventListener('click',()=>cart.close());$('cart-shop').addEventListener('click',()=>cart.close());
+document.querySelectorAll('[data-cart]').forEach(b=>b.addEventListener('click',()=>{cart.showModal();syncAnnouncement()}));cart.querySelector('.close').addEventListener('click',()=>cart.close());$('cart-shop').addEventListener('click',()=>cart.close());
 document.querySelectorAll('[data-guide]').forEach(b=>b.addEventListener('click',()=>{$('guide-panel').hidden=false;document.querySelectorAll('.guide').forEach(g=>g.hidden=g.id!==b.dataset.guide);$('guide-panel').scrollIntoView({block:'nearest'});$('guide-close').focus()}));$('guide-close').addEventListener('click',()=>{$('guide-panel').hidden=true;document.querySelector('[data-guide]').focus()});
 $('contact-form').addEventListener('submit',e=>{e.preventDefault();e.target.reset();$('contact-status').textContent='Inquiry preview complete. No message was sent or saved.'});
 route();
