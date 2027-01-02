@@ -71,6 +71,21 @@ body{font-family:Arial,Helvetica,sans-serif;background:#fff;font-size:16px}
 .product-gallery{position:relative;min-width:0;background:#f4f7fc}.gallery-frame{position:relative}.gallery-photo{position:relative;overflow:hidden;background:linear-gradient(135deg,#e3edf7,#f5f8fc);isolation:isolate}.placeholder-art{height:100%;width:100%;background-repeat:no-repeat}.vial-art{width:72%;background-image:url("assets/lab-hero.webp");background-size:auto 100%;background-position:79% center}.coa-art{width:100%;max-width:220px;background-image:url("assets/research-strip.webp");background-size:300% 100%;background-position:100% center}.image-watermark{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);max-width:94%;width:max-content;padding:3px 6px;background:#081a35ed;color:#fff;font-size:10px;font-weight:700;line-height:1.25;text-align:center;border-radius:3px;z-index:1}
 .gallery-arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);height:32px;width:30px;border:1px solid #d6e1ef;border-radius:4px;background:#fff;color:#102039;font-size:25px;line-height:1;box-shadow:0 2px 5px #0a203d15}.gallery-arrow:hover{background:#dceaff}.gallery-arrow.previous{left:6px}.gallery-arrow.next{right:6px}.gallery-controls{display:flex;gap:6px;justify-content:center;padding:9px 32px;border-top:1px solid #dce3eb}.gallery-controls button{border:1px solid #cbd8e8;border-radius:3px;background:white;color:#334a64;padding:3px 10px;font-weight:700;font-size:11px;line-height:1.3}.gallery-controls button[aria-pressed=true]{background:#095ec9;color:white;border-color:#095ec9}.gallery-caption{position:absolute;bottom:11px;right:8px;font-size:10px;color:#506176}.product-name:hover{color:#095ec9;text-decoration:underline}.product-detail-top .gallery-photo{height:340px}.product-detail-top .coa-art{max-width:340px}
 @media(max-width:650px){.gallery-controls{padding:7px 6px;justify-content:flex-start;gap:4px}.gallery-controls button{padding:4px 6px}.gallery-arrow{width:25px;height:29px}.gallery-caption{right:5px;bottom:10px}.image-watermark{font-size:9px}.product-detail-top .gallery-photo{height:240px}}
+
+/* Homepage featured materials */
+.view .popular-section{min-height:0;padding:27px 0 38px;border-top:1px solid #e1e8f0;background:#f6f8fc}
+.popular-header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px}
+.popular-header h2{font:700 clamp(30px,3.15vw,44px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.035em;color:#09172b;margin:0 0 7px}
+.popular-header p{margin:0;color:#526276;font-size:13px;line-height:1.45}
+.popular-header .btn{flex:none}
+#featured-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:stretch}
+#featured-grid .product-card{display:flex;flex-direction:column}
+#featured-grid .product-card-content{flex:1;display:flex;flex-direction:column}
+#featured-grid .product-card-content .demo-tag{align-self:flex-start}
+#featured-grid .product-card-content .back-link{margin-top:auto}
+@media(max-width:1050px){#featured-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.view .popular-section{padding:25px 0 30px}.popular-header{align-items:flex-start;flex-direction:column;gap:12px}.popular-header .btn{min-height:38px;padding:9px 13px}#featured-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#featured-grid .product-card-content .back-link{font-size:12px}}
+@media(max-width:340px){#featured-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -97,6 +112,12 @@ body{font-family:Arial,Helvetica,sans-serif;background:#fff;font-size:16px}
 <article class="feature-card"><div class="card-image card-microscope" role="img" aria-label="Laboratory microscope objective lenses"></div><div class="feature-body"><h3>Quality systems</h3><p>Material identification, documented specifications and lot-specific quality information.</p><a href="#quality">Our quality standards <span aria-hidden="true">→</span></a></div></article>
 <article class="feature-card"><div class="card-image card-docs" role="img" aria-label="Illustrative laboratory documentation on a clipboard"></div><div class="feature-body"><h3>Verified documentation</h3><p>Authentic COAs and available safety information for approved research materials.</p><a href="#coa">Explore documentation <span aria-hidden="true">→</span></a></div></article>
 </div></section>
+<section class="popular-section" id="most-popular" aria-labelledby="popular-title" hidden>
+<div class="wrap">
+  <div class="popular-header"><div><h2 id="popular-title">Most Popular</h2><p>Featured examples for this preview, not sales rankings.</p></div><a class="btn outline" href="#catalog">View all products <span aria-hidden="true">→</span></a></div>
+  <div id="featured-grid" class="product-grid"></div>
+</div>
+</section>
 </div>
 <div id="catalog" class="view" hidden>
  <section class="page-intro"><div class="wrap"><p class="eyebrow">Research materials</p><h1>Research catalog</h1><p>Browse example catalog entries while the final material list, images and documentation are prepared.</p></div></section>
