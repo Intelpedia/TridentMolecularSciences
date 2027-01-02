@@ -41,6 +41,16 @@ function gallery(p, initial=0){
   shell.append(frame,controls,caption);show(index);return shell
 }
 function productCard(p){const card=el('article',undefined,'product-card');card.append(gallery(p));const body=el('div',undefined,'product-card-content');if(p.demo)body.append(el('span','Example product','demo-tag'));const a=link(p.name,'#product/'+encodeURIComponent(p.id),'product-name');const heading=el('h3');heading.append(a);body.append(heading,el('p',[text(p.format),text(p.area)].filter(Boolean).join(' · ')),link('View specifications →','#product/'+encodeURIComponent(p.id),'back-link'));card.append(body);return card}
+// Curated homepage preview selection; no sales rankings are inferred.
+const featuredIds=['example-01','example-02','example-03','example-10','example-21'];
+function renderFeatured(){
+  const section=$('most-popular'),grid=$('featured-grid');
+  if(!section||!grid)return;
+  const products=[...new Set(featuredIds)].map(id=>byId.get(id)).filter(Boolean);
+  grid.replaceChildren(...products.map(productCard));
+  section.hidden=products.length===0;
+}
+renderFeatured();
 function updateCatalog(){const q=norm(search.value),a=area.value;let rows=visibleProducts.filter(p=>(!q||[p.name,p.id,p.identifier,p.area,p.format].map(norm).some(v=>v.includes(q)))&&(!a||p.area===a)&&(!stock.checked||p.available===true));const key=sort.value==='area'?'area':'name';rows.sort((a,b)=>text(a[key]).localeCompare(text(b[key]))*(sort.value==='name-desc'?-1:1));$('catalog-grid').replaceChildren(...rows.map(productCard));$('catalog-count').textContent=rows.length+' material'+(rows.length===1?'':'s')+(rows.some(p=>p.demo)?' · '+rows.filter(p=>p.demo).length+' examples':'');$('catalog-state').hidden=rows.length>0;$('catalog-title').textContent=visibleProducts.length?'No matching materials':'Catalog coming soon';$('catalog-message').textContent=visibleProducts.length?'Try another search or clear the filters.':'Verified product listings and documents will be available after catalog approval.'}
 search.addEventListener('input',updateCatalog);area.addEventListener('change',updateCatalog);stock.addEventListener('change',updateCatalog);sort.addEventListener('change',updateCatalog);
 $('clear-filters').addEventListener('click',()=>{search.value='';area.value='';stock.checked=false;sort.value='name';updateCatalog()});
