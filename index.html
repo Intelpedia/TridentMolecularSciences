@@ -132,12 +132,35 @@ body{font-family:Arial,Helvetica,sans-serif;background:#fff;font-size:16px}
 @media(max-width:980px){.nav{min-height:68px;flex-wrap:wrap;justify-content:space-between;padding:8px 0}.menu{display:block;margin-left:auto;order:1}.header-actions{order:0;border-left:0;padding-left:0;gap:15px}.links{display:none;order:2;width:100%;padding:0;justify-content:space-between;flex-wrap:wrap}.links.open{display:flex}.links a{padding:8px 0 14px}.links a.active:after{bottom:6px}}
 @media(max-width:850px){.why-hero .wrap{grid-template-columns:1.1fr .9fr;gap:18px}.why-proof-grid{grid-template-columns:1fr 1fr}.why-flow{grid-template-columns:1fr 1fr;gap:20px}.why-mission,.why-responsible{gap:24px}.why-cta .wrap{align-items:flex-start;flex-direction:column}}
 @media(max-width:650px){.why-hero .wrap{display:block}.why-hero-copy{padding:34px 0 22px}.why-photo{min-height:205px;background-size:300% 100%;margin:0 0 20px;border-radius:5px}.why-photo:after{background:none}.view .why-section{padding:28px 0}.why-mission,.why-responsible,.why-proof-grid{grid-template-columns:1fr;gap:14px}.why-mission .mission-copy{padding-left:16px}.why-proof{padding:18px}.why-flow{gap:16px}.why-cta .actions{flex-wrap:wrap}.links.open{justify-content:flex-start;gap:14px;row-gap:2px}.why-hero p:not(.eyebrow){font-size:15px}}
+
+/* Continuous site-wide research announcement marquee. */
+.announcement-bar{display:flex;align-items:stretch;min-height:31px;background:#06182f;color:#f1f6ff;border-bottom:1px solid #203a59;overflow:hidden}
+.announcement-window{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center}
+.announcement-track{display:flex;width:max-content;flex:none;animation:announcement-scroll 36s linear infinite;will-change:transform}
+.announcement-group{display:flex;flex:none;align-items:center;justify-content:space-around;gap:40px;min-width:100vw;padding:0 20px;white-space:nowrap}
+.announcement-item{display:inline-flex;align-items:center;gap:12px;font-size:11px;line-height:1.3;font-weight:700;letter-spacing:.025em;padding:7px 0}
+.announcement-diamond{font-size:9px;color:#7db7ff}
+.announcement-toggle{background:#0d2947;border:0;border-left:1px solid #345170;color:#e4efff;min-width:64px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;flex:none}
+.announcement-toggle:hover{background:#163b64}
+.announcement-toggle:focus-visible{outline:2px solid white;outline-offset:-3px}
+.announcement-bar.is-paused .announcement-track,.announcement-window:hover .announcement-track{animation-play-state:paused}
+body:has(#account:not([hidden])) .announcement-bar,body:has(#cart-dialog[open]) .announcement-bar{display:none}
+@keyframes announcement-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:650px){.announcement-bar{min-height:29px}.announcement-group{gap:30px;padding:0 15px}.announcement-item{font-size:10.5px;gap:9px}.announcement-toggle{min-width:56px;padding:3px 8px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.announcement-track{animation:none;will-change:auto}.announcement-window{overflow-x:auto}.announcement-group[aria-hidden=true]{display:none}.announcement-toggle{display:none}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="header"><div class="nav wrap">
+<header class="header"><div class="announcement-bar" id="announcement-bar" role="region" aria-label="Research announcements">
+  <div class="announcement-window"><div class="announcement-track">
+    <div class="announcement-group"><span class="announcement-item"><span class="announcement-diamond" aria-hidden="true">◆</span>Laboratory research use only</span><span class="announcement-item"><span class="announcement-diamond" aria-hidden="true">◆</span>Lot traceability standards</span><span class="announcement-item"><span class="announcement-diamond" aria-hidden="true">◆</span>COA &amp; document library</span><span class="announcement-item"><span class="announcement-diamond" aria-hidden="true">◆</span>Molecular research library</span><span class="announcement-item"><span class="announcement-diamond" aria-hidden="true">◆</span>Researcher support</span><span class="announcement-item"><span class="announcement-diamond" aria-hidden="true">◆</span>Not for human or veterinary use</span></div>
+    <div class="announcement-group" aria-hidden="true"><span class="announcement-item"><span class="announcement-diamond" aria-hidden="true">◆</span>Laboratory research use only</span><span class="announcement-item"><span class="announcement-diamond" aria-hidden="true">◆</span>Lot traceability standards</span><span class="announcement-item"><span class="announcement-diamond" aria-hidden="true">◆</span>COA &amp; document library</span><span class="announcement-item"><span class="announcement-diamond" aria-hidden="true">◆</span>Molecular research library</span><span class="announcement-item"><span class="announcement-diamond" aria-hidden="true">◆</span>Researcher support</span><span class="announcement-item"><span class="announcement-diamond" aria-hidden="true">◆</span>Not for human or veterinary use</span></div>
+  </div></div>
+  <button type="button" id="announcement-toggle" class="announcement-toggle" aria-label="Pause scrolling announcements">Pause</button>
+</div>
+<div class="nav wrap">
 <a href="#home" class="brand" aria-label="Trident Molecular Sciences home"><img class="brand-logo" src="assets/trident-mark.webp" alt=""><span><strong>TRIDENT</strong><small>MOLECULAR SCIENCES</small></span></a>
 <button class="menu" id="menu" aria-label="Toggle navigation" aria-expanded="false">☰</button>
 <nav class="links" id="navigation" aria-label="Main navigation"><a href="#home">Home</a><a href="#catalog">Shop</a><a href="#coa">COAs</a><a href="#learn">Learn</a><a href="#why-us">Why Us</a><a href="#contact">Contact</a></nav>
@@ -241,6 +264,6 @@ body{font-family:Arial,Helvetica,sans-serif;background:#fff;font-size:16px}
 <dialog id="approval" aria-labelledby="approval-title"><button class="close" aria-label="Close qualification form">×</button><p class="eyebrow">Researcher qualification prototype</p><h2 id="approval-title">Request access</h2><p class="mini">For design review only. Use sample information. No data is transmitted or saved.</p><form id="approval-form"><label class="form-label">Institution or business<input class="field" name="institution" required placeholder="Sample research institution"></label><label class="form-label">Research role<select name="role" required><option value="">Select role</option><option>Academic or university researcher</option><option>Biotech or pharmaceutical researcher</option><option>Contract research organization researcher</option><option>Private laboratory researcher</option><option>Other research professional</option></select></label><label class="check"><input type="checkbox" required><span>I confirm the intended use is laboratory research only, not human or veterinary use.</span></label><label class="check"><input type="checkbox" required><span>I understand that institutional qualification and approval will be required before ordering.</span></label><button class="btn primary" type="submit">Preview submission</button><p class="status" id="approval-status" role="status"></p></form></dialog>
 <script src="catalog-data.js"></script>
 <script src="learn-data.js?v=1"></script>
-<script src="site.js?v=learn-1"></script>
+<script src="site.js?v=announcement-1"></script>
 </body></html>
 
